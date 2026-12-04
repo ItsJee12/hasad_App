@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1002499277044",
+    "project_id": "hasad-ai",
+    "storage_bucket": "hasad-ai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1002499277044:android:be325bd7cbf1c4cf019ea1",
+        "android_client_info": {
+          "package_name": "com.example.hasad"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyClM-DgtFcDsj9HmmD5syt_0t3vRKKzcRw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

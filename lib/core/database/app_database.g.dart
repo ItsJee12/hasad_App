@@ -1574,6 +1574,371 @@ class SessionNotesCompanion extends UpdateCompanion<SessionNote> {
   }
 }
 
+class $AiSummariesTable extends AiSummaries
+    with TableInfo<$AiSummariesTable, AiSummary> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AiSummariesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _halaqaIdMeta = const VerificationMeta(
+    'halaqaId',
+  );
+  @override
+  late final GeneratedColumn<int> halaqaId = GeneratedColumn<int>(
+    'halaqa_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES halaqat (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _summaryTextMeta = const VerificationMeta(
+    'summaryText',
+  );
+  @override
+  late final GeneratedColumn<String> summaryText = GeneratedColumn<String>(
+    'summary_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _alertsTextMeta = const VerificationMeta(
+    'alertsText',
+  );
+  @override
+  late final GeneratedColumn<String> alertsText = GeneratedColumn<String>(
+    'alerts_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    halaqaId,
+    summaryText,
+    alertsText,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ai_summaries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AiSummary> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('halaqa_id')) {
+      context.handle(
+        _halaqaIdMeta,
+        halaqaId.isAcceptableOrUnknown(data['halaqa_id']!, _halaqaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_halaqaIdMeta);
+    }
+    if (data.containsKey('summary_text')) {
+      context.handle(
+        _summaryTextMeta,
+        summaryText.isAcceptableOrUnknown(
+          data['summary_text']!,
+          _summaryTextMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_summaryTextMeta);
+    }
+    if (data.containsKey('alerts_text')) {
+      context.handle(
+        _alertsTextMeta,
+        alertsText.isAcceptableOrUnknown(data['alerts_text']!, _alertsTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_alertsTextMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {halaqaId},
+  ];
+  @override
+  AiSummary map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AiSummary(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      halaqaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}halaqa_id'],
+      )!,
+      summaryText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary_text'],
+      )!,
+      alertsText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alerts_text'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AiSummariesTable createAlias(String alias) {
+    return $AiSummariesTable(attachedDatabase, alias);
+  }
+}
+
+class AiSummary extends DataClass implements Insertable<AiSummary> {
+  final int id;
+  final int halaqaId;
+  final String summaryText;
+  final String alertsText;
+  final DateTime updatedAt;
+  const AiSummary({
+    required this.id,
+    required this.halaqaId,
+    required this.summaryText,
+    required this.alertsText,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['halaqa_id'] = Variable<int>(halaqaId);
+    map['summary_text'] = Variable<String>(summaryText);
+    map['alerts_text'] = Variable<String>(alertsText);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  AiSummariesCompanion toCompanion(bool nullToAbsent) {
+    return AiSummariesCompanion(
+      id: Value(id),
+      halaqaId: Value(halaqaId),
+      summaryText: Value(summaryText),
+      alertsText: Value(alertsText),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AiSummary.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AiSummary(
+      id: serializer.fromJson<int>(json['id']),
+      halaqaId: serializer.fromJson<int>(json['halaqaId']),
+      summaryText: serializer.fromJson<String>(json['summaryText']),
+      alertsText: serializer.fromJson<String>(json['alertsText']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'halaqaId': serializer.toJson<int>(halaqaId),
+      'summaryText': serializer.toJson<String>(summaryText),
+      'alertsText': serializer.toJson<String>(alertsText),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  AiSummary copyWith({
+    int? id,
+    int? halaqaId,
+    String? summaryText,
+    String? alertsText,
+    DateTime? updatedAt,
+  }) => AiSummary(
+    id: id ?? this.id,
+    halaqaId: halaqaId ?? this.halaqaId,
+    summaryText: summaryText ?? this.summaryText,
+    alertsText: alertsText ?? this.alertsText,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  AiSummary copyWithCompanion(AiSummariesCompanion data) {
+    return AiSummary(
+      id: data.id.present ? data.id.value : this.id,
+      halaqaId: data.halaqaId.present ? data.halaqaId.value : this.halaqaId,
+      summaryText: data.summaryText.present
+          ? data.summaryText.value
+          : this.summaryText,
+      alertsText: data.alertsText.present
+          ? data.alertsText.value
+          : this.alertsText,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AiSummary(')
+          ..write('id: $id, ')
+          ..write('halaqaId: $halaqaId, ')
+          ..write('summaryText: $summaryText, ')
+          ..write('alertsText: $alertsText, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, halaqaId, summaryText, alertsText, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AiSummary &&
+          other.id == this.id &&
+          other.halaqaId == this.halaqaId &&
+          other.summaryText == this.summaryText &&
+          other.alertsText == this.alertsText &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AiSummariesCompanion extends UpdateCompanion<AiSummary> {
+  final Value<int> id;
+  final Value<int> halaqaId;
+  final Value<String> summaryText;
+  final Value<String> alertsText;
+  final Value<DateTime> updatedAt;
+  const AiSummariesCompanion({
+    this.id = const Value.absent(),
+    this.halaqaId = const Value.absent(),
+    this.summaryText = const Value.absent(),
+    this.alertsText = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  AiSummariesCompanion.insert({
+    this.id = const Value.absent(),
+    required int halaqaId,
+    required String summaryText,
+    required String alertsText,
+    this.updatedAt = const Value.absent(),
+  }) : halaqaId = Value(halaqaId),
+       summaryText = Value(summaryText),
+       alertsText = Value(alertsText);
+  static Insertable<AiSummary> custom({
+    Expression<int>? id,
+    Expression<int>? halaqaId,
+    Expression<String>? summaryText,
+    Expression<String>? alertsText,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (halaqaId != null) 'halaqa_id': halaqaId,
+      if (summaryText != null) 'summary_text': summaryText,
+      if (alertsText != null) 'alerts_text': alertsText,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  AiSummariesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? halaqaId,
+    Value<String>? summaryText,
+    Value<String>? alertsText,
+    Value<DateTime>? updatedAt,
+  }) {
+    return AiSummariesCompanion(
+      id: id ?? this.id,
+      halaqaId: halaqaId ?? this.halaqaId,
+      summaryText: summaryText ?? this.summaryText,
+      alertsText: alertsText ?? this.alertsText,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (halaqaId.present) {
+      map['halaqa_id'] = Variable<int>(halaqaId.value);
+    }
+    if (summaryText.present) {
+      map['summary_text'] = Variable<String>(summaryText.value);
+    }
+    if (alertsText.present) {
+      map['alerts_text'] = Variable<String>(alertsText.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AiSummariesCompanion(')
+          ..write('id: $id, ')
+          ..write('halaqaId: $halaqaId, ')
+          ..write('summaryText: $summaryText, ')
+          ..write('alertsText: $alertsText, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1582,6 +1947,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AttendanceRecordsTable attendanceRecords =
       $AttendanceRecordsTable(this);
   late final $SessionNotesTable sessionNotes = $SessionNotesTable(this);
+  late final $AiSummariesTable aiSummaries = $AiSummariesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1591,6 +1957,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     students,
     attendanceRecords,
     sessionNotes,
+    aiSummaries,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1621,6 +1988,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('session_notes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'halaqat',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('ai_summaries', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -1699,6 +2073,24 @@ final class $$HalaqatTableReferences
     ).filter((f) => f.halaqaId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_sessionNotesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AiSummariesTable, List<AiSummary>>
+  _aiSummariesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.aiSummaries,
+    aliasName: 'halaqat__id__ai_summaries__halaqa_id',
+  );
+
+  $$AiSummariesTableProcessedTableManager get aiSummariesRefs {
+    final manager = $$AiSummariesTableTableManager(
+      $_db,
+      $_db.aiSummaries,
+    ).filter((f) => f.halaqaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_aiSummariesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1805,6 +2197,31 @@ class $$HalaqatTableFilterComposer
           }) => $$SessionNotesTableFilterComposer(
             $db: $db,
             $table: $db.sessionNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> aiSummariesRefs(
+    Expression<bool> Function($$AiSummariesTableFilterComposer f) f,
+  ) {
+    final $$AiSummariesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.aiSummaries,
+      getReferencedColumn: (t) => t.halaqaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AiSummariesTableFilterComposer(
+            $db: $db,
+            $table: $db.aiSummaries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1951,6 +2368,31 @@ class $$HalaqatTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> aiSummariesRefs<T extends Object>(
+    Expression<T> Function($$AiSummariesTableAnnotationComposer a) f,
+  ) {
+    final $$AiSummariesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.aiSummaries,
+      getReferencedColumn: (t) => t.halaqaId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AiSummariesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.aiSummaries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$HalaqatTableTableManager
@@ -1970,6 +2412,7 @@ class $$HalaqatTableTableManager
             bool studentsRefs,
             bool attendanceRecordsRefs,
             bool sessionNotesRefs,
+            bool aiSummariesRefs,
           })
         > {
   $$HalaqatTableTableManager(_$AppDatabase db, $HalaqatTable table)
@@ -2024,6 +2467,7 @@ class $$HalaqatTableTableManager
                 studentsRefs = false,
                 attendanceRecordsRefs = false,
                 sessionNotesRefs = false,
+                aiSummariesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -2031,6 +2475,7 @@ class $$HalaqatTableTableManager
                     if (studentsRefs) db.students,
                     if (attendanceRecordsRefs) db.attendanceRecords,
                     if (sessionNotesRefs) db.sessionNotes,
+                    if (aiSummariesRefs) db.aiSummaries,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2098,6 +2543,27 @@ class $$HalaqatTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (aiSummariesRefs)
+                        await $_getPrefetchedData<
+                          HalaqatData,
+                          $HalaqatTable,
+                          AiSummary
+                        >(
+                          currentTable: table,
+                          referencedTable: $$HalaqatTableReferences
+                              ._aiSummariesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$HalaqatTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).aiSummariesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.halaqaId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2122,6 +2588,7 @@ typedef $$HalaqatTableProcessedTableManager =
         bool studentsRefs,
         bool attendanceRecordsRefs,
         bool sessionNotesRefs,
+        bool aiSummariesRefs,
       })
     >;
 typedef $$StudentsTableCreateCompanionBuilder =
@@ -3317,6 +3784,321 @@ typedef $$SessionNotesTableProcessedTableManager =
       SessionNote,
       PrefetchHooks Function({bool halaqaId})
     >;
+typedef $$AiSummariesTableCreateCompanionBuilder =
+    AiSummariesCompanion Function({
+      Value<int> id,
+      required int halaqaId,
+      required String summaryText,
+      required String alertsText,
+      Value<DateTime> updatedAt,
+    });
+typedef $$AiSummariesTableUpdateCompanionBuilder =
+    AiSummariesCompanion Function({
+      Value<int> id,
+      Value<int> halaqaId,
+      Value<String> summaryText,
+      Value<String> alertsText,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$AiSummariesTableReferences
+    extends BaseReferences<_$AppDatabase, $AiSummariesTable, AiSummary> {
+  $$AiSummariesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $HalaqatTable _halaqaIdTable(_$AppDatabase db) =>
+      db.halaqat.createAlias('ai_summaries__halaqa_id__halaqat__id');
+
+  $$HalaqatTableProcessedTableManager get halaqaId {
+    final $_column = $_itemColumn<int>('halaqa_id')!;
+
+    final manager = $$HalaqatTableTableManager(
+      $_db,
+      $_db.halaqat,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_halaqaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AiSummariesTableFilterComposer
+    extends Composer<_$AppDatabase, $AiSummariesTable> {
+  $$AiSummariesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summaryText => $composableBuilder(
+    column: $table.summaryText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get alertsText => $composableBuilder(
+    column: $table.alertsText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$HalaqatTableFilterComposer get halaqaId {
+    final $$HalaqatTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.halaqaId,
+      referencedTable: $db.halaqat,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HalaqatTableFilterComposer(
+            $db: $db,
+            $table: $db.halaqat,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AiSummariesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AiSummariesTable> {
+  $$AiSummariesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get summaryText => $composableBuilder(
+    column: $table.summaryText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get alertsText => $composableBuilder(
+    column: $table.alertsText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$HalaqatTableOrderingComposer get halaqaId {
+    final $$HalaqatTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.halaqaId,
+      referencedTable: $db.halaqat,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HalaqatTableOrderingComposer(
+            $db: $db,
+            $table: $db.halaqat,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AiSummariesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AiSummariesTable> {
+  $$AiSummariesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get summaryText => $composableBuilder(
+    column: $table.summaryText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get alertsText => $composableBuilder(
+    column: $table.alertsText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$HalaqatTableAnnotationComposer get halaqaId {
+    final $$HalaqatTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.halaqaId,
+      referencedTable: $db.halaqat,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HalaqatTableAnnotationComposer(
+            $db: $db,
+            $table: $db.halaqat,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AiSummariesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AiSummariesTable,
+          AiSummary,
+          $$AiSummariesTableFilterComposer,
+          $$AiSummariesTableOrderingComposer,
+          $$AiSummariesTableAnnotationComposer,
+          $$AiSummariesTableCreateCompanionBuilder,
+          $$AiSummariesTableUpdateCompanionBuilder,
+          (AiSummary, $$AiSummariesTableReferences),
+          AiSummary,
+          PrefetchHooks Function({bool halaqaId})
+        > {
+  $$AiSummariesTableTableManager(_$AppDatabase db, $AiSummariesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AiSummariesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AiSummariesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AiSummariesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> halaqaId = const Value.absent(),
+                Value<String> summaryText = const Value.absent(),
+                Value<String> alertsText = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => AiSummariesCompanion(
+                id: id,
+                halaqaId: halaqaId,
+                summaryText: summaryText,
+                alertsText: alertsText,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int halaqaId,
+                required String summaryText,
+                required String alertsText,
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => AiSummariesCompanion.insert(
+                id: id,
+                halaqaId: halaqaId,
+                summaryText: summaryText,
+                alertsText: alertsText,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AiSummariesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({halaqaId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (halaqaId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.halaqaId,
+                                referencedTable: $$AiSummariesTableReferences
+                                    ._halaqaIdTable(db),
+                                referencedColumn: $$AiSummariesTableReferences
+                                    ._halaqaIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AiSummariesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AiSummariesTable,
+      AiSummary,
+      $$AiSummariesTableFilterComposer,
+      $$AiSummariesTableOrderingComposer,
+      $$AiSummariesTableAnnotationComposer,
+      $$AiSummariesTableCreateCompanionBuilder,
+      $$AiSummariesTableUpdateCompanionBuilder,
+      (AiSummary, $$AiSummariesTableReferences),
+      AiSummary,
+      PrefetchHooks Function({bool halaqaId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3329,4 +4111,6 @@ class $AppDatabaseManager {
       $$AttendanceRecordsTableTableManager(_db, _db.attendanceRecords);
   $$SessionNotesTableTableManager get sessionNotes =>
       $$SessionNotesTableTableManager(_db, _db.sessionNotes);
+  $$AiSummariesTableTableManager get aiSummaries =>
+      $$AiSummariesTableTableManager(_db, _db.aiSummaries);
 }

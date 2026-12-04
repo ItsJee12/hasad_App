@@ -52,3 +52,18 @@ class SessionNotes extends Table {
         {halaqaId, date},
       ];
 }
+
+/// جدول حفظ آخر ملخص ذكي مولّد لكل حلقة محلياً
+class AiSummaries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get halaqaId =>
+      integer().references(Halaqat, #id, onDelete: KeyAction.cascade)();
+  TextColumn get summaryText => text()();
+  TextColumn get alertsText => text()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column<Object>>>? get uniqueKeys => [
+        {halaqaId},
+      ];
+}
