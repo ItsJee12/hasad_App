@@ -136,6 +136,13 @@ class StatisticsScreen extends ConsumerWidget {
                           return Card(
                             margin: const EdgeInsets.only(bottom: 10),
                             child: ListTile(
+                              leading: const CircleAvatar(
+                                radius: 20,
+                                backgroundColor: AppColors.warmCream,
+                                backgroundImage: AssetImage(
+                                  'assets/images/student_avatar.jpg',
+                                ),
+                              ),
                               title: Text(
                                 item.student.name,
                                 style: const TextStyle(

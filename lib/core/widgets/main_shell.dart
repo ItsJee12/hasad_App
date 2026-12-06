@@ -6,6 +6,7 @@ import '../../features/smart_summary/presentation/smart_summary_screen.dart';
 import '../../features/statistics/presentation/statistics_screen.dart';
 import '../theme/app_colors.dart';
 import '../utils/responsive_helper.dart';
+import 'curved_bottom_nav_bar.dart';
 
 /// الهيكل الرئيسي للتنقل بين الشاشات الأربع بعد إعداد الحلقة الأولى.
 /// يعرض BottomNavigationBar على الجوال وNavigationRail على التابلت.
@@ -89,15 +90,42 @@ class _MainShellState extends State<MainShell> {
     }
 
     return Scaffold(
-      body: _screens[_currentIndex],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 240),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        child: KeyedSubtree(
+          key: ValueKey(_currentIndex),
+          child: _screens[_currentIndex],
+        ),
+      ),
+      bottomNavigationBar: CurvedBottomNavBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
           setState(() => _currentIndex = index);
         },
-        backgroundColor: Colors.white,
-        indicatorColor: AppColors.emeraldGreen.withValues(alpha: 0.14),
-        destinations: _destinations,
+        items: const [
+          CurvedNavItem(
+            icon: Icons.fact_check_outlined,
+            selectedIcon: Icons.fact_check,
+            label: 'التحضير',
+          ),
+          CurvedNavItem(
+            icon: Icons.bar_chart_outlined,
+            selectedIcon: Icons.bar_chart,
+            label: 'الإحصائيات',
+          ),
+          CurvedNavItem(
+            icon: Icons.auto_awesome_outlined,
+            selectedIcon: Icons.auto_awesome,
+            label: 'الملخص',
+          ),
+          CurvedNavItem(
+            icon: Icons.groups_outlined,
+            selectedIcon: Icons.groups,
+            label: 'الحلقات',
+          ),
+        ],
       ),
     );
   }

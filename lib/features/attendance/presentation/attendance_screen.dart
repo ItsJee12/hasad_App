@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/success_bottom_sheet.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../halaqa/presentation/halaqa_providers.dart';
@@ -39,6 +40,53 @@ class AttendanceScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(selectedHalaqa.name),
         actions: [
+          TextButton.icon(
+            onPressed: () async {
+              final students = studentsAsync.valueOrNull ?? [];
+              if (students.isEmpty) return;
+
+              final dateStr = DateFormatter.toStorageDate(selectedDate);
+              final recordsMap = <int, AttendanceRecord>{
+                for (final r in recordsAsync.valueOrNull ?? []) r.studentId: r,
+              };
+              final repo = ref.read(attendanceRepositoryProvider);
+
+              for (final student in students) {
+                final existing = recordsMap[student.id];
+                final pages = (existing != null && existing.pagesMemorized > 0)
+                    ? existing.pagesMemorized
+                    : 1.0;
+                await repo.upsertRecord(
+                  halaqaId: selectedHalaqa.id,
+                  studentId: student.id,
+                  date: dateStr,
+                  isPresent: true,
+                  pagesMemorized: pages,
+                );
+              }
+
+              if (context.mounted) {
+                await SuccessBottomSheet.show(
+                  context,
+                  message: 'تم تسجيل حضور اليوم بنجاح',
+                );
+              }
+            },
+            icon: const Icon(
+              Icons.done_all_rounded,
+              size: 18,
+              color: AppColors.emeraldGreen,
+            ),
+            label: const Text(
+              'الكل حاضر',
+              style: TextStyle(
+                fontFamily: 'Thmanyah',
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.emeraldGreen,
+              ),
+            ),
+          ),
           IconButton(
             onPressed: () => _showSessionNoteDialog(
               context,
@@ -304,6 +352,12 @@ class _StudentAttendanceCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
+            const CircleAvatar(
+              radius: 22,
+              backgroundColor: AppColors.warmCream,
+              backgroundImage: AssetImage('assets/images/student_avatar.jpg'),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
