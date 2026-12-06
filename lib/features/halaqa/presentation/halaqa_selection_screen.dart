@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/success_bottom_sheet.dart';
 import '../../../core/utils/responsive_helper.dart';
 import 'halaqa_providers.dart';
 
@@ -192,6 +193,12 @@ class HalaqaSelectionScreen extends ConsumerWidget {
                   );
               ref.read(selectedHalaqaIdProvider.notifier).state = id;
               if (ctx.mounted) Navigator.pop(ctx);
+              if (context.mounted) {
+                await SuccessBottomSheet.show(
+                  context,
+                  message: 'تم إنشاء الحلقة بنجاح',
+                );
+              }
             },
             child: const Text('إنشاء'),
           ),
@@ -350,11 +357,11 @@ class _StudentsSection extends ConsumerWidget {
             return Card(
               margin: const EdgeInsets.only(bottom: 8),
               child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor:
-                      AppColors.emeraldGreen.withValues(alpha: 0.12),
-                  foregroundColor: AppColors.emeraldGreen,
-                  child: const Icon(Icons.person_outline),
+                leading: const CircleAvatar(
+                  backgroundColor: AppColors.warmCream,
+                  backgroundImage: AssetImage(
+                    'assets/images/student_avatar.jpg',
+                  ),
                 ),
                 title: Text(student.name),
                 trailing: Row(

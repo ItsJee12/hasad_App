@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,6 +20,9 @@ class SmartSummaryScreen extends ConsumerStatefulWidget {
 
 class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
   final _questionController = TextEditingController();
+  bool _showRefreshHint = false;
+  Timer? _hintCycleTimer;
+  Timer? _hintHideTimer;
 
   static const _quickQuestions = [
     'من تحتاج متابعة هذا الأسبوع؟',
@@ -26,7 +31,30 @@ class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _triggerRefreshHint();
+    _hintCycleTimer = Timer.periodic(
+      const Duration(minutes: 2),
+      (_) => _triggerRefreshHint(),
+    );
+  }
+
+  void _triggerRefreshHint() {
+    if (!mounted) return;
+    _hintHideTimer?.cancel();
+    setState(() => _showRefreshHint = true);
+    _hintHideTimer = Timer(const Duration(seconds: 10), () {
+      if (mounted) {
+        setState(() => _showRefreshHint = false);
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    _hintCycleTimer?.cancel();
+    _hintHideTimer?.cancel();
     _questionController.dispose();
     super.dispose();
   }
@@ -35,10 +63,9 @@ class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
     ref.read(summaryLoadingProvider.notifier).state = true;
     ref.read(summaryErrorProvider.notifier).state = null;
     try {
-      await ref.read(smartSummaryRepositoryProvider).refreshSummary(
-            halaqaId: halaqaId,
-            halaqaName: halaqaName,
-          );
+      await ref
+          .read(smartSummaryRepositoryProvider)
+          .refreshSummary(halaqaId: halaqaId, halaqaName: halaqaName);
     } on AiException catch (e) {
       ref.read(summaryErrorProvider.notifier).state = e.message;
     } catch (_) {
@@ -68,7 +95,9 @@ class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
     ref.read(chatLoadingProvider.notifier).state = true;
 
     try {
-      final answer = await ref.read(smartSummaryRepositoryProvider).askQuestion(
+      final answer = await ref
+          .read(smartSummaryRepositoryProvider)
+          .askQuestion(
             halaqaId: halaqaId,
             halaqaName: halaqaName,
             question: question,
@@ -102,8 +131,9 @@ class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
       );
     }
 
-    final savedSummaryAsync =
-        ref.watch(savedAiSummaryProvider(selectedHalaqa.id));
+    final savedSummaryAsync = ref.watch(
+      savedAiSummaryProvider(selectedHalaqa.id),
+    );
     final isLoading = ref.watch(summaryLoadingProvider);
     final errorMessage = ref.watch(summaryErrorProvider);
     final messages = ref.watch(chatMessagesProvider(selectedHalaqa.id));
@@ -111,76 +141,75 @@ class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الملخص الذكي'),
+        title: const Text('إسأل نور'),
+        actions: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedOpacity(
+                opacity: _showRefreshHint && !isLoading ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOut,
+                child: IgnorePointer(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.harvestGold.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AppColors.harvestGold.withValues(alpha: 0.55),
+                      ),
+                    ),
+                    child: const Text(
+                      'تحديث',
+                      style: TextStyle(
+                        fontFamily: 'Thmanyah',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.forestGreen,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'تحديث الملخص',
+                onPressed: isLoading
+                    ? null
+                    : () => _refreshSummary(
+                        selectedHalaqa.id,
+                        selectedHalaqa.name,
+                      ),
+                icon: isLoading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.emeraldGreen,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.refresh_rounded,
+                        color: AppColors.forestGreen,
+                      ),
+              ),
+            ],
+          ),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
+          child: Column(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.harvestGold.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppColors.harvestGold.withValues(alpha: 0.5),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.auto_awesome,
-                          size: 16,
-                          color: AppColors.harvestGold,
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'تحليل ذكي',
-                          style: TextStyle(
-                            color: AppColors.forestGreen,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(),
-                  ElevatedButton.icon(
-                    onPressed: isLoading
-                        ? null
-                        : () => _refreshSummary(
-                              selectedHalaqa.id,
-                              selectedHalaqa.name,
-                            ),
-                    icon: isLoading
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(Icons.refresh, size: 18),
-                    label: Text(isLoading ? 'جاري التحليل...' : 'تحديث الملخص'),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  children: [
               if (errorMessage != null) ...[
                 const SizedBox(height: 12),
                 Card(
@@ -205,50 +234,47 @@ class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
+              _NoorGreetingCard(halaqaName: selectedHalaqa.name),
               savedSummaryAsync.when(
                 data: (saved) {
-                  final summaryText = saved?.summaryText ??
-                      'اضغطي على "تحديث الملخص" لتحليل أداء ${selectedHalaqa.name} خلال آخر 7 أيام.';
-                  final alertsText = saved?.alertsText ??
-                      'ستظهر هنا تنبيهات المتابعة للطالبات اللاتي يحتجن دعماً إضافياً.';
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (saved != null)
+                  if (saved == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Text(
                             'آخر تحديث: ${DateFormatter.toShortArabic(saved.updatedAt)}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   fontSize: 12,
-                                  color: AppColors.forestGreen
-                                      .withValues(alpha: 0.65),
+                                  color: AppColors.forestGreen.withValues(
+                                    alpha: 0.65,
+                                  ),
                                 ),
                           ),
                         ),
-                      _SummaryCard(
-                        icon: Icons.insights_outlined,
-                        title: 'ملخص الأداء العام',
-                        body: summaryText,
-                        accentColor: AppColors.emeraldGreen,
-                      ),
-                      const SizedBox(height: 12),
-                      _SummaryCard(
-                        icon: Icons.notifications_active_outlined,
-                        title: 'تنبيهات المتابعة',
-                        body: alertsText,
-                        accentColor: AppColors.harvestGold,
-                      ),
-                    ],
+                        _SummaryCard(
+                          icon: Icons.insights_outlined,
+                          title: 'ملخص الأداء العام',
+                          body: saved.summaryText,
+                          accentColor: AppColors.emeraldGreen,
+                        ),
+                      ],
+                    ),
                   );
                 },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, _) => Text('حدث خطأ: $err'),
+                loading: () => const Padding(
+                  padding: EdgeInsets.only(top: 16),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (err, _) => Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text('حدث خطأ: $err'),
+                ),
               ),
               const SizedBox(height: 24),
               Text(
@@ -269,10 +295,10 @@ class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
                     onPressed: isChatLoading
                         ? null
                         : () => _sendQuestion(
-                              selectedHalaqa.id,
-                              selectedHalaqa.name,
-                              q,
-                            ),
+                            selectedHalaqa.id,
+                            selectedHalaqa.name,
+                            q,
+                          ),
                   );
                 }).toList(),
               ),
@@ -298,8 +324,9 @@ class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
                         border: msg.isUser
                             ? null
                             : Border.all(
-                                color: AppColors.forestGreen
-                                    .withValues(alpha: 0.12),
+                                color: AppColors.forestGreen.withValues(
+                                  alpha: 0.12,
+                                ),
                               ),
                       ),
                       child: Text(
@@ -318,50 +345,56 @@ class _SmartSummaryScreenState extends ConsumerState<SmartSummaryScreen> {
               if (isChatLoading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: LinearProgressIndicator(
-                    color: AppColors.emeraldGreen,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _TypingDotsIndicator(),
                   ),
                 ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _questionController,
-                      decoration: const InputDecoration(
-                        hintText: 'اكتبي سؤالك عن الحلقة أو الطالبات...',
-                      ),
-                      onSubmitted: (val) => _sendQuestion(
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _questionController,
+                  decoration: const InputDecoration(
+                    hintText: 'اكتبي سؤالك عن الحلقة أو الطالبات...',
+                  ),
+                  onSubmitted: (val) => _sendQuestion(
+                    selectedHalaqa.id,
+                    selectedHalaqa.name,
+                    val,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filled(
+                onPressed: isChatLoading
+                    ? null
+                    : () => _sendQuestion(
                         selectedHalaqa.id,
                         selectedHalaqa.name,
-                        val,
+                        _questionController.text,
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
-                    onPressed: isChatLoading
-                        ? null
-                        : () => _sendQuestion(
-                              selectedHalaqa.id,
-                              selectedHalaqa.name,
-                              _questionController.text,
-                            ),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.emeraldGreen,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(48, 48),
-                    ),
-                    icon: const Icon(Icons.send),
-                    tooltip: 'إرسال',
-                  ),
-                ],
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.emeraldGreen,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(48, 48),
+                ),
+                icon: const Icon(Icons.send),
+                tooltip: 'إرسال',
               ),
             ],
           ),
         ),
-      ),
-    );
+      ],
+    ),
+  ),
+),
+);
   }
 }
 
@@ -407,12 +440,172 @@ class _SummaryCard extends StatelessWidget {
             Text(
               body,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    height: 1.6,
-                    color: AppColors.forestGreen.withValues(alpha: 0.85),
-                  ),
+                height: 1.6,
+                color: AppColors.forestGreen.withValues(alpha: 0.85),
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// بطاقة الترحيب الخاصة بالمساعدة الذكية "نُور".
+class _NoorGreetingCard extends StatelessWidget {
+  const _NoorGreetingCard({required this.halaqaName});
+
+  final String halaqaName;
+
+  @override
+  Widget build(BuildContext context) {
+    final isTablet = ResponsiveHelper.isTablet(context);
+    final avatarSize = isTablet ? 64.0 : 54.0;
+
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: AppColors.emeraldGreen.withValues(alpha: 0.14),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: avatarSize,
+              height: avatarSize,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.harvestGold.withValues(alpha: 0.7),
+                  width: 2,
+                ),
+              ),
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/images/noor_avatar.jpg',
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'نُور..',
+                    style: TextStyle(
+                      fontFamily: 'Thmanyah',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.emeraldGreen,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'السلام عليكم! أنا نُور، مساعدتك الذكية في حصاد.',
+                    style: TextStyle(
+                      fontFamily: 'Thmanyah',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.forestGreen,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'ماذا تريد أن تعرف عن أداء حلقة $halaqaName؟',
+                    style: TextStyle(
+                      fontFamily: 'Thmanyah',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.forestGreen.withValues(alpha: 0.75),
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// مؤشر ثلاث نقاط متحركة (أخضر يتحول للذهبي) للدلالة على أن المساعد يكتب الآن.
+class _TypingDotsIndicator extends StatefulWidget {
+  const _TypingDotsIndicator();
+
+  @override
+  State<_TypingDotsIndicator> createState() => _TypingDotsIndicatorState();
+}
+
+class _TypingDotsIndicatorState extends State<_TypingDotsIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppColors.forestGreen.withValues(alpha: 0.12),
+        ),
+      ),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(3, (index) {
+              final phase = (_controller.value - index * 0.2) % 1.0;
+              final wave = (phase < 0.5) ? (phase * 2) : ((1.0 - phase) * 2);
+              final color = Color.lerp(
+                AppColors.emeraldGreen,
+                AppColors.harvestGold,
+                wave,
+              )!;
+
+              return Transform.translate(
+                offset: Offset(0, -3.5 * wave),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color,
+                  ),
+                ),
+              );
+            }),
+          );
+        },
       ),
     );
   }
