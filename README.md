@@ -19,11 +19,6 @@
 ### Halaqat Management
 ![Halaqat](screenshots/Screenshot_20261206-111045.jpg)
 
-### Attendance Tracking
-![Attendance](screenshots/attendance.png)
-
-### Reports
-![Reports](screenshots/reports.png)
 
 ### Noor AI Assistant
 ![Noor AI](screenshots/Screenshot_20261206-111123.jpg)
