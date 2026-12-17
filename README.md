@@ -5,6 +5,28 @@
 *(النسخة العربية بالأسفل | Arabic version below)*
 
 ---
+## 📱 App Screenshots
+
+### Splash Screen
+![Splash](screenshots/Screenshot_20261206-110942.jpg)
+
+### onbording Screen
+![onbording](screenshots/Screenshot_20261206-110949.jpg)
+
+### onbording Screen
+![onbording](screenshots/Screenshot_20261206-111007.jpg)
+
+### Halaqat Management
+![Halaqat](screenshots/Screenshot_20261206-111045.jpg)
+
+### Attendance Tracking
+![Attendance](screenshots/attendance.png)
+
+### Reports
+![Reports](screenshots/reports.png)
+
+### Noor AI Assistant
+![Noor AI](screenshots/Screenshot_20261206-111123.jpg)
 
 ## Key Features (MVP)
 - **Offline-First Architecture:** 100% local storage using **Drift (SQLite)** — works seamlessly without internet.
